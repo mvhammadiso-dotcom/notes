@@ -17,6 +17,7 @@ data = dict(version=1, sort='Edited', view='Rows', folders=[dict(id=i, name=n, c
 json.dump(data, open('/tmp/notes.json', 'w'), ensure_ascii=False)
 put('/tmp/notes.json', f'/data/data/{PKG}/files/notes.json')
 start(wait=6)
+print(sh('md5sum', f'/data/data/{PKG}/files/notes.json'), sh('ls', '-la', f'/data/data/{PKG}/files'))
 tap('Davom etish', tries=1)
 tap('Barcha eslatmalar', wait=3, tries=1)
 shot('02-eslatmalar')
