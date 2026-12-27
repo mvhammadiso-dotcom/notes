@@ -1,7 +1,7 @@
 import json, time
 from telefon import *
 
-begin('com.liquid.notes', 'ilova.apk')
+PKG = begin('com.liquid.notes', 'ilova.apk')
 start(wait=6)
 sh('am', 'force-stop', PKG)
 now = int(time.time() * 1000)
