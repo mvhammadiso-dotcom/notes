@@ -2,6 +2,7 @@ name: Build & Release APK
 
 on:
   push:
+    paths-ignore: ['xatolar.txt', 'screenshots/**', '.github/rasmlar/**', '.github/workflows/rasmlar.yml', '.github/workflows/kamchilik.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +25,18 @@ jobs:
             cp -a "$root"/. .
           fi
 
+      # Versiya: har chiqarilishda oxirgi raqam o'zi oshadi (17.0.0, keyingisi 17.0.1, ...).
+      # Kattaroq yangilanishda START ni o'zgartiring va BASE ga navbatdagi yig'ilish raqamini yozing.
+      - name: Versiya
+        env:
+          START: 17.0.0
+          BASE: 8
+        run: |
+          N=$(( ${{ github.run_number }} - BASE )); [ "$N" -lt 0 ] && N=0
+          V="${START%.*}.$(( ${START##*.} + N ))"
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+          echo "Versiya: $V (yig'ilish ${{ github.run_number }})"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -34,22 +47,23 @@ jobs:
           gradle-version: "8.11.1"
 
       - name: Build release APK
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease -PappVersion=$APP_VERSION --no-daemon --stacktrace
 
       - name: Rename APK
         run: cp app/build/outputs/apk/release/*.apk MROS-Notes.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MROS-Notes-v${{ github.run_number }}
+          name: MROS-Notes-v${{ env.APP_VERSION }}
           path: MROS-Notes.apk
 
       # Ilova ichidagi "Yangilanishlarni tekshirish" shu Release'ni o'qiydi
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.run_number }}
-          name: MROS Notes 1.0.${{ github.run_number }}
+          # Oxirgi raqam (yig'ilish raqami) shart: ilova yangilanishni shunga qarab topadi
+          tag_name: v${{ env.APP_VERSION }}-${{ github.run_number }}
+          name: MROS Notes ${{ env.APP_VERSION }}
           body: ${{ github.event.head_commit.message }}
           files: MROS-Notes.apk
           make_latest: true
